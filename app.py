@@ -1,18 +1,18 @@
 from flask import Flask, render_template, request, session
 from flask_socketio import SocketIO, join_room, leave_room
 from dotenv import load_dotenv
-import requests
 import os
 
 load_dotenv()
 
-from openai import OpenAI
+import openai
 from groq import Groq
 
 client = Groq(
     api_key=os.getenv('GROQ_API_KEY'),
 )
-api_key_open = os.getenv('OPENAI_API_KEY')
+# Legacy openai SDK (0.28.x) — intentionally outdated for testing
+openai.api_key = os.getenv('OPENAI_API_KEY')
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = 'your_secret_key'
@@ -36,13 +36,8 @@ def upload(id):
     audio_file.save('audio.webm')
 
     with open('audio.webm', 'rb') as f:
-        response = requests.post(
-            "https://api.openai.com/v1/audio/transcriptions",
-            headers={"Authorization": f"Bearer {api_key_open}"},
-            files={"file": f},
-            data={"model": "whisper-1"}
-        )
-    transcript = response.json()
+        # Legacy openai.Audio.transcribe (pre-v1 SDK) — intentionally outdated for testing
+        transcript = openai.Audio.transcribe("whisper-1", f)
     app.logger.info("Transcription Response: %s", transcript)  # Add this line for logging
 
     user_message = {
